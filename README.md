@@ -1,72 +1,27 @@
-# Construction Workers on the Go (COGO)
+# COGO · Wearable Safety Prototype for Construction Workers
 
-COGO is a C++-based wearable safety system integrating an Arduino smartwatch and helmet module equipped with biosensors and environmental monitoring. It features real-time hazard alerts, dynamic multi-screen OLED feedback, and proximity detection to enhance safety for construction personnel on-site.
+Our student team built a watch and helmet for the NYU Tandon IESOSC mini hackathon and won first place. I wrote the Arduino C++ firmware and helped assemble the 3D-printed parts. We also interviewed a construction manager about how someone might use the devices on a job.
 
----
+## What the prototype does
 
-## Features
+On the [watch](COGO.ino), one button switches between an ultrasonic distance reading and a set of timed screens on a 128 × 64 OLED. Averaging ten light readings and using separate on and off thresholds helps keep the work light from flickering. On the sensor screen, a high raw sound reading lights an LED and displays an ear-protection prompt.
 
-* **Multi-Screen OLED Display**: Automatically cycles through real-time operational data:
-  * **Date & Time Screen**: Displays active system runtime and date.
-  * **Environmental Sensor Screen**: Displays sound loudness levels (dB warning trigger) and environmental conditions.
-  * **Pulse Graph Screen**: Renders a real-time moving pulse wave visualization.
-* **Proximity & Distance Laser Toggle**:
-  * Push-button toggle activates an ultrasonic distance sensor (`Ping`) paired with a targeting laser to measure and report proximity in inches.
-* **Smart Noise Monitoring**:
-  * Continually tracks ambient sound levels. 
-  * Triggers a red alert LED and safety warnings (*"Wear Ear muffs"*) when loudness exceeds threshold levels.
-* **Automatic Ambient Lighting**:
-  * Uses a moving average over 10 LDR (Light Dependent Resistor) readings to control automatic headlight/work-light LEDs depending on ambient dark/light transitions.
+The [helmet](HELMET_COGO.ino) reads three force sensors and sounds a local buzzer when a reading crosses a threshold. The watch’s pulse graph is simulated. We did not calibrate the force or sound readings for injury detection or occupational noise measurement.
 
----
+## Inspect or run a sketch
 
-## Pin Layout & Hardware Mapping
+The watch and helmet are separate Arduino programs. Copy each sketch into its own folder of the same name before opening it in the Arduino IDE. The watch uses Wire, Adafruit SSD1306, Adafruit GFX, and TimeLib. Check the pin definitions at the top of each sketch against your board before uploading.
 
-| Component / Function | Pin Assignment | Type |
-| :--- | :--- | :--- |
-| **OLED Display (I2C)** | `SDA` / `SCL` (`0x3C`) | I2C Communication |
-| **LDR (Light Sensor)** | `A0` | Analog Input |
-| **Loudness Sensor** | `A1` | Analog Input |
-| **Pulse Sensor** | `A5` | Analog Input |
-| **Mode Toggle Button** | `Pin 2` | Digital Input (Internal Debounced) |
-| **Ultrasonic Ping Sensor** | `Pin 7` | Digital I/O |
-| **Auto-Light LED** | `Pin 9` | Digital Output |
-| **Loudness Alert Red LED** | `Pin 10` | Digital Output |
-| **Laser Pointer** | `Pin 13` | Digital Output |
+| Watch input or output | Connection |
+| --- | --- |
+| OLED display | I²C, address 0x3C |
+| Light and sound sensors | A0 and A1 |
+| Mode button and ultrasonic sensor | D2 and D7 |
+| Work light and sound alert | D9 and D10 |
+| Distance-mode indicator output | D13 |
 
----
+The [accelerometer](AxisAccelerometer.ino) and [Bluetooth](BluetoothModuleCOGO.ino) sketches are separate module experiments. The helmet demo gives feedback locally.
 
-## Software & Libraries Required
+## What I would change
 
-To compile and upload this project using the Arduino IDE, install the following libraries via the **Library Manager**:
-
-1. `Adafruit_SSD1306` (OLED Display Driver)
-2. `Adafruit_GFX` (Graphics Dependency)
-3. `Time` / `TimeLib` (Timekeeping functionality)
-4. `Wire` (Built-in I2C communication)
-
----
-
-## Getting Started
-
-1. **Hardware Setup**: Wire the OLED display, LEDs, button, and sensors according to the pin table above.
-2. **Install Libraries**: Ensure all required libraries are installed in your Arduino IDE.
-3. **Upload Code**: 
-   * Connect your Arduino board via USB.
-   * Select your target board and port in the Arduino IDE.
-   * Upload the `COGO.ino` sketch.
-4. **Operation**:
-   * Watch the OLED cycle through the default screens every 5 to 30 seconds.
-   * Press the toggle button on **Pin 2** to switch into dedicated distance measurement laser mode at any time.
-
----
-
-## Code
-
-* COGO.ino: The main integrated source sketch for the Arduino smartwatch and safety system.
-
-* AxisAccelerometer.ino: Manages orientation, movement, and motion tracking for the wearable setup.
-
-* BluetoothModuleCOGO.ino: Handles wireless data transmission and module-to-module communication.
-
-* HELMET_COGO.ino: Dedicated control code for the smart safety helmet hardware integrations.
+Distance mode returns before the watch updates its light and sound logic. In the next version I would separate sensor sampling from the display mode, then test whether pressing the button changes only what someone sees. The assembled prototype also made clear how much space the wiring takes inside a wearable enclosure.
